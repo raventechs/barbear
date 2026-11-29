@@ -920,9 +920,29 @@ const firebaseConfig = {
   messagingSenderId: "886220140963",
   appId: "1:886220140963:web:27658c2ee7a45618afea16"
 };
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
+// ══════════ MUESTRARIO (pantalla doble) ══════════
+// muestrario.html abre la app dos veces: arriba el dueño (su sesión normal) y abajo la caja por link (?s=CODIGO&muestra=1).
+// La caja de la muestra usa una app de Firebase con otro nombre: su sesión anónima va a otro almacenamiento
+// y no le cierra la sesión al dueño de la otra pantalla. Sin ?muestra=1 todo funciona exactamente igual que siempre.
+const _MQS = new URLSearchParams(location.search);
+const MUESTRA = _MQS.get('muestra') === '1';
+const MUESTRA_CAJA = MUESTRA && !!_MQS.get('s');
+const _fbApp = MUESTRA_CAJA ? firebase.initializeApp(firebaseConfig, 'muestraCaja') : firebase.initializeApp(firebaseConfig);
+const auth = _fbApp.auth();
+const db = _fbApp.firestore();
+function muestraAviso(tipo, txt, extra) {
+  if (!MUESTRA || parent === window) return;
+  try { parent.postMessage(Object.assign({ rtMuestra: true, tipo, txt: txt || '', vista: MUESTRA_CAJA ? 'caja' : 'dueno' }, extra || {}), location.origin); } catch(_) {}
+}
+if (MUESTRA && !MUESTRA_CAJA) {
+  // Pasa al muestrario los códigos de caja de las sucursales, para abrir la caja abajo sin escribir nada
+  let _mEnviado = '';
+  setInterval(() => {
+    const l = (sucursales || []).filter(x => x.cod && x.activa !== false).map(x => ({ cod: x.cod, nombre: x.nombre || 'Sucursal' }));
+    const j = JSON.stringify(l);
+    if (l.length && j !== _mEnviado) { _mEnviado = j; muestraAviso('codigos', '', { codigos: l }); }
+  }, 1500);
+}
 
   // LOG DE ERRORES — P5 ROBUSTEZ
   function logError(origen, mensaje, extra) {
@@ -1151,7 +1171,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // El código de sucursal se recuerda en el dispositivo: la app instalada (PWA) abre sin ?s= y antes quedaba sin sucursal
   const _codigoUrl = _urlParams.get('s');
   let _codigoLink = _codigoUrl;
-  try { if (_codigoLink) localStorage.setItem('barbear_cod_cajero', _codigoLink); else _codigoLink = localStorage.getItem('barbear_cod_cajero'); } catch(_) {}
+  // En el muestrario la caja sale solo de la URL: no se guarda ni se lee, así la pantalla del dueño nunca se vuelve caja
+  if (!MUESTRA) { try { if (_codigoLink) localStorage.setItem('barbear_cod_cajero', _codigoLink); else _codigoLink = localStorage.getItem('barbear_cod_cajero'); } catch(_) {} }
   if (_codigoUrl) {
     auth.signInAnonymously().catch(e => logError('anonAuth', e.message));
   }
@@ -1809,6 +1830,7 @@ async function confirmarVenta() {
     renderCart();
     document.getElementById('modalCobrar').classList.remove('show');
     toast('✅ Venta registrada'); rtChkMarcar('venta');
+    muestraAviso('marca', 'Cobro $' + total.toLocaleString('es-AR'));
   } catch(e) { toast('Error: '+e.message); }
 }
 
@@ -3529,6 +3551,7 @@ async function registrarVentaRapida() {
       ts: firebase.firestore.FieldValue.serverTimestamp()
     });
     toast('✅ $' + monto.toLocaleString('es-AR') + ' registrado'); rtChkMarcar('venta');
+    muestraAviso('marca', 'Cobro $' + monto.toLocaleString('es-AR'));
     const m = document.getElementById('vrMonto'); if(m) m.value = '';
     const d = document.getElementById('vrDesc'); if(d) d.value = '';
   } catch(e) { logError('ventaRapida', e.message); toast('Error: ' + e.message); }
@@ -3563,6 +3586,7 @@ function showFeaturesPanel() {
           <input type="number" id="inputLimSuc" min="1" max="99" value="${limiteSucursales}" style="width:48px;padding:5px 8px;text-align:center;font-size:13px;" onchange="setLimiteSucursales(this.value)">
         </div>
       </div>
+      <a class="feature-toggle" href="muestrario.html" style="text-decoration:none;color:inherit;border:1px solid #C9A227;border-radius:12px"><span>🖥️ Muestrario en vivo (pantalla doble)</span><span style="font-size:12px;color:var(--text2)">Abrir →</span></a>
       <div class="feature-toggle"><span>📱 Pedidos online</span><span style="font-size:12px;color:var(--text2)">Próximamente</span></div>
       <div class="feature-toggle"><span>👥 Empleados</span><span style="font-size:12px;color:var(--text2)">Próximamente</span></div>
     </div>`;
