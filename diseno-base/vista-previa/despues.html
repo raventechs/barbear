@@ -28,6 +28,7 @@
 -->
 <html lang="es">
 <head>
+<base href="/">
 <meta name="robots" content="noindex">
 <script>/* Vista previa: nada se guarda en este celular ni toca la app real */
 (function(){function M(){var m={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}}}
@@ -560,6 +561,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--rt-acc)!important;box
 /* Foco visible y movimiento reducido */
 :focus-visible{outline:3px solid color-mix(in srgb,var(--rt-acc) 70%,transparent)!important;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Panel: las 3 cifras entran en pantallas chicas */
+#dashCards{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#dashCards .report-card{padding:12px 6px!important;min-width:0}
+#dashCards .big{font-size:clamp(16px,5vw,26px)!important;white-space:nowrap}
+#dashCards h3{font-size:12px!important}
 </style>
 
 </head>
@@ -1005,7 +1011,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--rt-acc)!important;box
 <div class="toast" id="toast"></div>
 
 <!-- FIREBASE -->
-<script src="firebase-simulado.js?v=1"></script>
+<script src="/diseno-base/vista-previa/firebase-simulado.js?v=2"></script>
 <script>
 // ══════════ FIREBASE CONFIG ══════════
 const firebaseConfig = {
