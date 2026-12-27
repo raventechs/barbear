@@ -1,5 +1,5 @@
 // sw-barbear.js — Service Worker BarbeAR v1.1
-const CACHE_NAME = 'barbear-v1.12';
+const CACHE_NAME = 'barbear-v1.13';
 const SHELL = [
   '/',
   '/index.html',

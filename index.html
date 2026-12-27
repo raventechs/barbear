@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
   ════════════════════════════════════════════════════════════
-  BARBEAR — CAJA REGISTRADORA PARA BARBERÍAS — v3.2
+  BARBEAR — CAJA REGISTRADORA PARA BARBERÍAS — v3.4
+  v3.4 (27/12/2026): DISEÑO BASE RAVENTECHS: letras nuevas, botones tipo tecla, tarjetas planas, claro/oscuro según el teléfono (el botón de tema lo sigue cambiando) y sello RavenTechs en el ingreso. Solo aspecto: no toca datos ni reglas.
   v3.1 (8/11/2026): Turnos con vista «Agenda por barbero» (grilla por hora, 🌐 web / ✍️ local, navegar días); página de reservas: corrige el paso de servicios (no avanzaba) y oculta productos a la venta.
   v3.0 (8/11/2026): ADICIONALES por cliente en el menú admin (solo botones): «Sucursales» (1 / hasta 3 / todas) y «Barberos» (1 / hasta 3 / todos). Cuenta nueva = 1 barbero; los clientes que ya existen quedan sin límite de barberos (sin campo = sin límite). Al llegar al tope, la app ofrece pedir el adicional por WhatsApp. El cambio de plan ya no pisa las sucursales. Se arregla que el listener del negocio reiniciaba el límite de sucursales a 1.
   v2.9 (8/11/2026): menú admin: se saca el «Escáner de tickets» (es de carnicería, no de barbería). Solo oculta los botones; no toca datos ni lo que ya tiene cada cliente.
@@ -465,6 +466,100 @@ var __rtPWA = (function() {
 </script>
 <script>/* Carteles al mostrar la app: «Prueba gratis» se oculta SOLO en la pantalla dividida (?muestra=1); «Modo demo» se oculta también al entrar desde vendedores (?vend=1, queda para la pestaña) */
 (function(){try{var q=new URLSearchParams(location.search),m=q.get('muestra')==='1';if(q.get('vend')==='1')sessionStorage.setItem('rt_vend','1');var v=m||sessionStorage.getItem('rt_vend')==='1',c='';if(m)c+='#rtDemoCartel{display:none!important}';if(!c)return;var s=document.createElement('style');s.textContent=c;document.head.appendChild(s);}catch(e){}})();</script>
+<!-- RavenTechs · Diseño base v1 (2026-12-27): solo aspecto. Letras, colores, botones y tarjetas. No cambia nada de los datos. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,700;112,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style id="raventechs-base">
+@font-face{font-family:"RT Cifras";src:url("/fuentes/rt-cifras.woff2") format("woff2");font-weight:100 900;font-stretch:62.5% 125%;font-display:swap;unicode-range:U+30-39}
+:root{
+  --rt-acc:#C99A2A;--rt-on:#1E1704;--rt-acc-t:#8A6512;
+  --rt-bg:#EEF1F5;--rt-surf:#FFFFFF;--rt-surf2:#E3E8EF;--rt-line:#C9D1DD;--rt-text:#141A23;--rt-mute:#566173;
+  --rt-head:'Archivo','Atkinson Hyperlegible',system-ui,sans-serif;--rt-body:'RT Cifras','Atkinson Hyperlegible',system-ui,sans-serif;
+  --rt-edge:color-mix(in srgb,var(--rt-acc) 72%,#000);--rt-drop:color-mix(in srgb,var(--rt-acc) 55%,#000);
+  --rt-soft:color-mix(in srgb,var(--rt-acc) 14%,var(--rt-surf));
+  --bg:var(--rt-bg);--surface:var(--rt-surf);--text:var(--rt-text);--text2:var(--rt-mute);--borde:var(--rt-line);
+  --accent:var(--rt-acc);--accent2:var(--rt-acc);--sombra:none;--radius:14px;
+  color-scheme:light;
+}
+body.dark{
+  --rt-acc:#D9B44A;--rt-on:#221A05;--rt-acc-t:#D9B44A;
+  --rt-bg:#12161D;--rt-surf:#1B212B;--rt-surf2:#252C38;--rt-line:#333C4A;--rt-text:#EDF0F5;--rt-mute:#9AA3B2;
+  --bg:var(--rt-bg);--surface:var(--rt-surf);--text:var(--rt-text);--text2:var(--rt-mute);--borde:var(--rt-line);
+  --accent:var(--rt-acc);--accent2:var(--rt-acc);--sombra:none;
+  color-scheme:dark;
+}
+body,body.dark{background-image:none!important;background:var(--rt-bg)!important}
+/* Letras */
+body,input,button,select,textarea{font-family:var(--rt-body)!important}
+h1,h2,h3,.topbar-title,.loader-text,.report-card .big,.cart-total,.venta-card-total,.historial-summary p,.suc-card-val,.suc-card-nom,
+.importe-monto-input,.raven-hdr h3,.size-select-box h3,.pin-box h3,.modal h2,.section h2{font-family:var(--rt-head)!important;font-stretch:112%;letter-spacing:-.01em}
+.report-card .big,.cart-total,.venta-card-total,.historial-summary p,.suc-card-val,.importe-monto-input{font-variant-numeric:tabular-nums}
+.section h2,.modal h2,.features-panel h3{color:var(--rt-text)!important}
+.topbar-title span,.login-card h1 span,.login-toggle,.size-select-box button .s-price{color:var(--rt-acc-t)!important}
+.report-card .big:not([style*="color"]),.cart-total,.venta-card-total{color:var(--rt-text)!important}
+.report-card .big[style*="--rojo"]{color:#C8322C!important}body.dark .report-card .big[style*="--rojo"]{color:#F0605A!important}
+/* Entrada */
+#login{flex-direction:column}
+#login::after{content:"Hecho por RavenTechs";display:flex;align-items:center;gap:8px;margin-top:18px;padding-left:24px;min-height:20px;
+  font:600 12px var(--rt-head);font-stretch:112%;color:var(--rt-mute);
+  background:no-repeat left center/18px 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23768194' d='M6 30 L18 14 Q24 7 32 10 L44 14 L33 18 Q36 26 30 33 L22 41 L20 33 L10 36 Z'/%3E%3C/svg%3E")}
+.login-card{border:1px solid var(--rt-line);border-radius:18px!important;box-shadow:0 1px 0 var(--rt-line),0 18px 40px rgba(20,26,35,.10)!important}
+body.dark .login-card{box-shadow:0 18px 40px rgba(0,0,0,.45)!important}
+#loading{background:var(--rt-bg)!important}
+/* Campos */
+input,select,textarea{border:1.5px solid var(--rt-line)!important;border-radius:12px!important;background:var(--rt-surf)!important;color:var(--rt-text)!important}
+input:focus,select:focus,textarea:focus{border-color:var(--rt-acc)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--rt-acc) 24%,transparent)!important;outline:none}
+.importe-monto-input{color:var(--rt-text)!important}
+/* Botón principal tipo tecla */
+.btn-email,.btn-save,.btn-cobrar,#cartCobrarBtn,#cobrarConfirmBtn{
+  background:var(--rt-acc)!important;color:var(--rt-on)!important;border:1.5px solid var(--rt-edge)!important;box-shadow:0 3px 0 var(--rt-drop)!important;
+  border-radius:12px!important;font-family:var(--rt-head)!important;font-stretch:112%;font-weight:700!important;min-height:46px;transition:transform .08s ease,box-shadow .08s ease!important}
+.btn-email:active,.btn-save:active,.btn-cobrar:active,#cartCobrarBtn:active,#cobrarConfirmBtn:active{transform:translateY(2px)!important;box-shadow:0 1px 0 var(--rt-drop)!important}
+/* Botones de color con la misma forma de tecla */
+.btn-delete,.btn-danger,.btn-limpiar{--k:#C8322C}
+.btn-success{--k:#1E8550}
+.btn-warning{--k:#B5571A}
+.btn-delete,.btn-danger,.btn-limpiar,.btn-success,.btn-warning{background:var(--k)!important;color:#fff!important;border:1.5px solid color-mix(in srgb,var(--k) 72%,#000)!important;
+  box-shadow:0 3px 0 color-mix(in srgb,var(--k) 55%,#000)!important;border-radius:12px!important;font-weight:700!important}
+.btn-delete:active,.btn-danger:active,.btn-limpiar:active,.btn-success:active,.btn-warning:active{transform:translateY(2px)!important;box-shadow:0 1px 0 color-mix(in srgb,var(--k) 55%,#000)!important}
+/* Botón secundario */
+.btn-google,.btn-cancel,.btn-cajero,.config-group button:not(.btn-danger):not(.btn-success):not(.btn-warning):not(.btn-save),.menu-item-actions button,.stock-actions button,
+#sec-inicio button[onclick^="switchTab"],.grupos-bar button:not(.active),.historial-filters button:not(.active),.caja-mode-btn:not(.active),.btn-add-size,.pin-box button,.size-select-box button{
+  background:var(--rt-surf)!important;color:var(--rt-text)!important;border:1.5px solid var(--rt-line)!important;box-shadow:0 3px 0 var(--rt-line)!important;border-radius:12px!important;font-weight:700}
+#sec-inicio button[onclick^="switchTab"]:active,.btn-google:active,.btn-cancel:active,.btn-cajero:active,.config-group button:active,.menu-item-actions button:active,.grupos-bar button:active,.historial-filters button:active,.caja-mode-btn:active,.pin-box button:active,.size-select-box button:active{transform:translateY(2px)!important;box-shadow:0 1px 0 var(--rt-line)!important}
+.btn-google{min-height:46px}
+.btn-cajero{color:var(--rt-text)!important}
+.grupos-bar button,.historial-filters button,.caja-mode-btn{border-radius:999px!important}
+.grupos-bar button.active,.historial-filters button.active,.caja-mode-btn.active{background:var(--rt-acc)!important;color:var(--rt-on)!important;border:1.5px solid var(--rt-edge)!important;box-shadow:0 3px 0 var(--rt-drop)!important}
+/* Fichas del catálogo en caja */
+.pos-item{background:var(--rt-surf)!important;border:1.5px solid var(--rt-line)!important;box-shadow:0 3px 0 var(--rt-line);border-radius:12px!important;color:var(--rt-text)}
+.pos-item:active{background:var(--rt-soft)!important;color:var(--rt-text)!important;border-color:var(--rt-acc)!important;transform:translateY(2px);box-shadow:0 1px 0 var(--rt-line)}
+/* Tarjetas: planas, con borde fino */
+.report-card,.venta-card,.menu-item,.config-group,.cart,.stock-item,.suc-card,.modal,.pin-box,.size-select-box,#modalRavenInner,.features-panel{
+  border:1px solid var(--rt-line)!important;border-radius:14px!important;box-shadow:none!important}
+.modal,.pin-box,.size-select-box,#modalRavenInner{box-shadow:0 18px 40px rgba(0,0,0,.25)!important}
+.suc-card::before{background:var(--rt-acc)!important}
+.menu-item-sizes span,.size-block{background:var(--rt-surf2)!important}
+.historial-summary{background:var(--rt-acc)!important;color:var(--rt-on)!important;border:1.5px solid var(--rt-edge);box-shadow:0 3px 0 var(--rt-drop);border-radius:14px!important}
+.badge-cat{background:var(--rt-soft)!important;color:var(--rt-acc-t)!important;font-weight:700}
+.rt-chk{border:1px solid var(--rt-line)!important;box-shadow:none!important;border-left:4px solid var(--rt-acc)!important}
+/* Barras superior e inferior */
+.topbar,.mob-nav,.caja-mode-bar,.raven-hdr{border-color:var(--rt-line)!important;border-width:1px!important;background:var(--rt-surf)!important}
+.mob-nav button{color:var(--rt-mute)!important;position:relative;font-family:var(--rt-head)!important;font-stretch:112%}
+.mob-nav button span{font-size:10px!important;font-weight:700}
+.mob-nav button.active{color:var(--rt-acc-t)!important}
+.mob-nav button.active::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--rt-acc)}
+.toast{background:var(--rt-text)!important;color:var(--rt-bg)!important;border-radius:12px!important;font-weight:700}
+/* Foco visible y movimiento reducido */
+:focus-visible{outline:3px solid color-mix(in srgb,var(--rt-acc) 70%,transparent)!important;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Panel: las 3 cifras entran en pantallas chicas */
+#dashCards{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#dashCards .report-card{padding:12px 6px!important;min-width:0}
+#dashCards .big{font-size:clamp(16px,5vw,26px)!important;white-space:nowrap}
+#dashCards h3{font-size:12px!important}
+</style>
+
 </head>
 <body>
 
@@ -1063,7 +1158,8 @@ let unsubGastos = null;
 let unsubProveedores = null;
 let unsubFeatures = null;
 let unsubClienteFeatures = null;
-let isDark = localStorage.getItem('barbear-dark') === '1';
+// v3.4 diseño: sin elección guardada, sigue el modo claro/oscuro del teléfono
+let isDark = (function(){ var v = localStorage.getItem('barbear-dark'); return v === null ? !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) : v === '1'; })();
 
 // ══════════ TABS CONFIG ══════════
 // v3.3: Plus «Panel del dueño». Con 2+ locales y SIN el Plus, el dueño trabaja en vista simple (caja + chips de local); con el Plus (o el admin) queda el panel de siempre.
@@ -3846,5 +3942,17 @@ function copiarLink(url) {
     </div>
   </div>
 
+<script id="rt-tema-sistema">
+/* RavenTechs · diseño base: si el usuario nunca eligió tema, la app sigue al teléfono; color de la barra del sistema según el tema. Solo aspecto. */
+(function(){
+  function barra(){ var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content', document.body.classList.contains('dark') ? '#12161D' : '#EEF1F5'); }
+  try{ new MutationObserver(barra).observe(document.body,{attributes:true,attributeFilter:['class']}); }catch(e){}
+  barra();
+  try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(e){
+    if(localStorage.getItem('barbear-dark')!==null) return;
+    isDark=e.matches; document.body.classList.toggle('dark',isDark); if(typeof updateThemeBtn==='function') updateThemeBtn();
+  }); }catch(e){}
+})();
+</script>
 </body>
 </html>
